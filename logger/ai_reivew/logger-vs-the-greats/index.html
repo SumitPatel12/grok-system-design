@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Logger vs. The Greats</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1 class="deck-title">logger.review()</h1>
+      <p class="deck-subtitle">your design vs spdlog · NanoLog · slog</p>
+    </div>
+
+    <nav class="chapters" aria-label="Chapters"></nav>
+
+    <div class="progress" aria-label="Deck progress">
+      <div class="progress-fill"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="slide-counter" aria-live="polite">1 / 1</span>
+      <div class="controls">
+        <button class="ctrl-btn" data-action="prev" title="Previous (← / ↑)" aria-label="Previous slide">‹</button>
+        <button class="ctrl-btn" data-action="next" title="Next (→ / ↓ / Space)" aria-label="Next slide">›</button>
+        <button class="ctrl-btn" data-action="fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen">⛶</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="deck" tabindex="0">
+
+    <!-- ============ 1. COVER ============ -->
+    <section class="slide" data-chapter="Intro">
+      <div class="slide-inner layout-hero">
+        <div class="prompt-line anim-fade" style="--delay:0.05s">&gt; ./review --target=my_logger --against=spdlog,nanolog,slog</div>
+        <h1 class="hero-title anim-up" style="--delay:0.2s">Your Logger<br>vs. The Greats</h1>
+        <p class="hero-subtitle anim-up" style="--delay:0.5s">Stress-testing your design against three battle-tested loggers</p>
+      </div>
+    </section>
+
+    <!-- ============ 2. THE CONTENDERS ============ -->
+    <section class="slide">
+      <div class="slide-inner layout-title-body" style="max-width:1100px;">
+        <h2 class="title anim-up" style="--delay:0.05s">The contenders</h2>
+        <div class="card-grid">
+          <div class="spec-card anim-up" style="--delay:0.2s">
+            <div class="spec-card-head">YOU</div>
+            <p>Double-buffered, interval-flushed, guarded by <b>one global mutex</b>. Fail-soft. Direct + memory-backed modes.</p>
+          </div>
+          <div class="spec-card anim-up" style="--delay:0.32s">
+            <div class="spec-card-head">spdlog</div>
+            <p>The de-facto modern C++ logger. Async path = a <b>shared MPMC ring queue</b> drained by a worker thread.</p>
+          </div>
+          <div class="spec-card anim-up" style="--delay:0.44s">
+            <div class="spec-card-head">NanoLog</div>
+            <p>Research-grade (USENIX '18). <b>~7&nbsp;ns/log</b> via per-thread lock-free buffers + offline formatting.</p>
+          </div>
+          <div class="spec-card anim-up" style="--delay:0.56s">
+            <div class="spec-card-head">Go slog</div>
+            <p>Go's stdlib logger. Clean <b>Logger / Handler split</b>, synchronous, integer-valued levels.</p>
+          </div>
+        </div>
+        <p class="body-small anim-fade" style="--delay:0.7s">Three different answers to the same problem you're solving. Let's see what each one teaches your design.</p>
+      </div>
+    </section>
+
+    <!-- ============ 3. YOUR DESIGN RECAP ============ -->
+    <section class="slide">
+      <div class="slide-inner layout-two-col">
+        <div class="col col-left anim-slide-in" style="--delay:0.15s">
+          <h3 class="col-title">Your design, recapped</h3>
+          <pre class="code"><code><span class="cmt">// fields</span>
+File_Path
+Buffer[2]      <span class="cmt">// double buffer</span>
+index          <span class="cmt">// active buffer</span>
+Log_Interval   <span class="cmt">// ms flush</span>
+log_mutex      <span class="cmt">// 1 global lock</span>
+
+<span class="cmt">// api</span>
+<span class="kw">Log</span>(message, log_level)
+<span class="kw">flush</span>()</code></pre>
+        </div>
+        <div class="col col-right anim-slide-in" style="--delay:0.35s">
+          <h3 class="col-title">The contract</h3>
+          <ul class="mini-list">
+            <li><span class="dot">◆</span> Two modes: <b>direct write</b> / <b>memory-backed</b> (flush on interval or when full)</li>
+            <li><span class="dot">◆</span> Levels: Info / Warn / Error <b>+ user-defined</b></li>
+            <li><span class="dot">◆</span> <b>Fail-soft</b> on per-message errors</li>
+            <li><span class="dot">◆</span> <b>Fail-loud</b> if the file is deleted mid-flight</li>
+            <li><span class="dot">◆</span> At full capacity → <b>convey to caller cleanly</b></li>
+            <li><span class="dot">◆</span> Thread-safe (one mutex around the buffer)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHAPTER: SPDLOG ============ -->
+    <section class="slide" data-chapter="spdlog">
+      <div class="slide-inner layout-section-cover">
+        <div class="section-num anim-fade" style="--delay:0.05s">CONTENDER 01</div>
+        <div class="section-icon anim-pop" style="--delay:0.15s">🧵</div>
+        <h1 class="section-title anim-up" style="--delay:0.25s">spdlog</h1>
+        <p class="section-desc anim-up" style="--delay:0.5s">The async path: a queue and a worker thread</p>
+      </div>
+    </section>
+
+    <!-- 5. spdlog design -->
+    <section class="slide">
+      <div class="slide-inner layout-bullets" style="max-width:1080px;">
+        <h2 class="title anim-up" style="--delay:0.1s">How spdlog goes async</h2>
+        <ul class="bullets">
+          <li class="anim-up" style="--delay:0.22s"><span class="dot">▸</span><b>Front end:</b> <code>logger-&gt;info("{}", x)</code> formats the args into a <code>log_msg</code> <i>on the calling thread</i>, then hands it off.</li>
+          <li class="anim-up" style="--delay:0.32s"><span class="dot">▸</span><b>The handoff:</b> one <b>shared bounded MPMC ring queue</b> (<code>circular_q</code>, default <b>8192</b> messages).</li>
+          <li class="anim-up" style="--delay:0.42s"><span class="dot">▸</span><b>Back end:</b> a thread pool (default <b>1 worker</b>) dequeues and calls <code>sink-&gt;log()</code> — all file I/O lives here.</li>
+          <li class="anim-up" style="--delay:0.52s"><span class="dot">▸</span><b>Overflow policy</b> is explicit: <code>block</code> · <code>overrun_oldest</code> · <code>discard_new</code> — each with a drop counter.</li>
+          <li class="anim-up" style="--delay:0.62s"><span class="dot">▸</span><b>Shutdown:</b> the pool's destructor posts <code>terminate</code> messages and joins → the queue drains before exit.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. You vs spdlog -->
+    <section class="slide">
+      <div class="slide-inner layout-compare">
+        <div class="compare-card compare-bad anim-slide-in" style="--delay:0.15s">
+          <h3>Your design</h3>
+          <p>All threads share <b>one buffer pair</b> behind <b>one global mutex</b>. The interval flusher isn't modeled yet, and it's unclear what holds the lock during a flush.</p>
+        </div>
+        <div class="compare-vs anim-pop" style="--delay:0.3s">VS</div>
+        <div class="compare-card compare-good anim-slide-in" style="--delay:0.45s">
+          <h3>spdlog</h3>
+          <p>Producers just <b>enqueue</b>; a dedicated <b>worker thread</b> owns every disk write. The lock is held only to push/pop the queue — <b>never across I/O</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6b. spdlog takeaway -->
+    <section class="slide">
+      <div class="slide-inner layout-title-body">
+        <div class="takeaway anim-up" style="--delay:0.15s">
+          <div class="takeaway-tag">STEAL THIS</div>
+          <p>spdlog <b>validates your buffering instinct</b> — but adds the two pieces you're missing: a <b>dedicated consumer thread</b>, and backpressure as a <b>configurable policy with a dropped counter</b>. Your "convey to caller cleanly" is exactly its <code>discard_new</code> + discard count.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHAPTER: NANOLOG ============ -->
+    <section class="slide" data-chapter="NanoLog">
+      <div class="slide-inner layout-section-cover">
+        <div class="section-num anim-fade" style="--delay:0.05s">CONTENDER 02</div>
+        <div class="section-icon anim-pop" style="--delay:0.15s">⚡</div>
+        <h1 class="section-title anim-up" style="--delay:0.25s">NanoLog</h1>
+        <p class="section-desc anim-up" style="--delay:0.5s">When microseconds — and nanoseconds — matter</p>
+      </div>
+    </section>
+
+    <!-- 8. NanoLog design -->
+    <section class="slide">
+      <div class="slide-inner layout-bullets" style="max-width:1080px;">
+        <h2 class="title anim-up" style="--delay:0.1s">How NanoLog hits 7&nbsp;ns</h2>
+        <ul class="bullets">
+          <li class="anim-up" style="--delay:0.22s"><span class="dot">▸</span><b>Compile-time extraction:</b> the format string, arg types, and <code>file:line</code> are pulled out at build time. Only the <b>dynamic args + a log ID</b> hit the buffer at runtime.</li>
+          <li class="anim-up" style="--delay:0.32s"><span class="dot">▸</span><b>Per-thread, lock-free staging:</b> each thread owns a <b>1&nbsp;MB SPSC ring buffer</b> — <i>no shared lock on the hot path.</i></li>
+          <li class="anim-up" style="--delay:0.42s"><span class="dot">▸</span><b>One background compression thread</b> polls every staging buffer, compresses, and writes binary via <b>POSIX AIO</b>.</li>
+          <li class="anim-up" style="--delay:0.52s"><span class="dot">▸</span><b>Double-buffered output:</b> a second output buffer fills while AIO drains the first (sound familiar?).</li>
+          <li class="anim-up" style="--delay:0.62s"><span class="dot">▸</span><b>Formatting is deferred entirely</b> to an <b>offline decompressor</b> — the log file is binary until then.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9. Big number -->
+    <section class="slide">
+      <div class="slide-inner layout-big-number">
+        <p class="label anim-fade" style="--delay:0.1s">NanoLog median log latency</p>
+        <div class="number anim-pop" style="--delay:0.25s">7<span class="unit">ns</span></div>
+        <p class="caption anim-up" style="--delay:0.6s">…vs spdlog's ~214&nbsp;ns for the same static string. 80M+ logs/sec. The trick: do almost nothing at log time.</p>
+      </div>
+    </section>
+
+    <!-- 10. You vs NanoLog -->
+    <section class="slide">
+      <div class="slide-inner layout-compare">
+        <div class="compare-card compare-bad anim-slide-in" style="--delay:0.15s">
+          <h3>Your design</h3>
+          <p>Every thread funnels through <b>one mutex + one shared buffer pair</b> → the lock <b>is</b> the bottleneck under contention. Formatting cost on the hot path is unspecified.</p>
+        </div>
+        <div class="compare-vs anim-pop" style="--delay:0.3s">VS</div>
+        <div class="compare-card compare-good anim-slide-in" style="--delay:0.45s">
+          <h3>NanoLog</h3>
+          <p><b>Per-thread buffers</b> = zero shared lock while logging. Formatting is moved <b>out of the process</b> completely. Contention simply doesn't exist.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10b. NanoLog takeaway -->
+    <section class="slide">
+      <div class="slide-inner layout-title-body">
+        <div class="takeaway anim-up" style="--delay:0.15s">
+          <div class="takeaway-tag">STEAL THIS</div>
+          <p>Your <code>Buffer[2]</code> + <code>index</code> is <b>exactly NanoLog's output double-buffer trick</b>. But NanoLog sidesteps your global mutex by giving <b>each thread its own buffer</b>. For the perf-critical hot path you flagged in your own questions — that's the move, plus deferring formatting off the log call.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHAPTER: SLOG ============ -->
+    <section class="slide" data-chapter="Go slog">
+      <div class="slide-inner layout-section-cover">
+        <div class="section-num anim-fade" style="--delay:0.05s">CONTENDER 03</div>
+        <div class="section-icon anim-pop" style="--delay:0.15s">🪵</div>
+        <h1 class="section-title anim-up" style="--delay:0.25s">Go slog</h1>
+        <p class="section-desc anim-up" style="--delay:0.5s">The standard library, by the book</p>
+      </div>
+    </section>
+
+    <!-- 12. slog design -->
+    <section class="slide">
+      <div class="slide-inner layout-bullets" style="max-width:1080px;">
+        <h2 class="title anim-up" style="--delay:0.1s">How slog stays simple</h2>
+        <ul class="bullets">
+          <li class="anim-up" style="--delay:0.22s"><span class="dot">▸</span><b>Logger / Handler split:</b> <code>Logger</code> is the API; <code>Handler</code> is the pluggable backend (<code>Enabled · Handle · WithAttrs · WithGroup</code>).</li>
+          <li class="anim-up" style="--delay:0.32s"><span class="dot">▸</span><b>Record</b> carries time (captured <i>at the call</i>), level, message, source, and structured attrs.</li>
+          <li class="anim-up" style="--delay:0.42s"><span class="dot">▸</span><b>Levels are signed ints:</b> Debug=-4, Info=0, Warn=4, Error=8. The gaps of 4 leave room for custom levels; filtering is just <code>level &gt;= min</code>.</li>
+          <li class="anim-up" style="--delay:0.52s"><span class="dot">▸</span><b>Fully synchronous:</b> no background thread, no buffering — the handler writes inline.</li>
+          <li class="anim-up" style="--delay:0.62s"><span class="dot">▸</span><b>Concurrency is the handler's job:</b> built-in handlers lock a mutex around the writer so each record lands atomically.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13. You vs slog -->
+    <section class="slide">
+      <div class="slide-inner layout-compare">
+        <div class="compare-card compare-bad anim-slide-in" style="--delay:0.15s">
+          <h3>Your design</h3>
+          <p><b>One class</b> with two modes bolted in. Custom levels have <b>no ordering</b>, so they can't be filtered. No backend abstraction separating "what to log" from "where it goes."</p>
+        </div>
+        <div class="compare-vs anim-pop" style="--delay:0.3s">VS</div>
+        <div class="compare-card compare-good anim-slide-in" style="--delay:0.45s">
+          <h3>slog</h3>
+          <p>The <b>Handler interface</b> turns "direct vs buffered" into <b>two handlers, not two classes</b>. <b>Integer levels</b> make any user-defined level filterable for free.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13b. slog takeaway -->
+    <section class="slide">
+      <div class="slide-inner layout-title-body">
+        <div class="takeaway anim-up" style="--delay:0.15s">
+          <div class="takeaway-tag">STEAL THIS</div>
+          <p>slog cleanly answers <b>two of your open gaps</b>: the <b>direct-vs-buffered abstraction</b> (make it a Sink/Handler interface, not a god-class) and <b>how custom levels stay filterable</b> (give every level a <b>numeric severity</b>). It also proves synchronous logging is a legitimate, simpler baseline.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHAPTER: VERDICT ============ -->
+    <section class="slide" data-chapter="Verdict">
+      <div class="slide-inner layout-title-body" style="max-width:1240px;">
+        <h2 class="title anim-up" style="--delay:0.05s">The scorecard</h2>
+        <div class="table-wrap anim-fade" style="--delay:0.2s">
+          <table class="scorecard">
+            <thead>
+              <tr><th>Axis</th><th class="you">You</th><th>spdlog</th><th>NanoLog</th><th>slog</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Concurrency model</td><td class="you">1 global mutex + shared 2-buffer</td><td>mutex'd MPMC ring</td><td>per-thread lock-free</td><td>mutex in handler</td></tr>
+              <tr><td>I/O decoupling</td><td class="you warn">⚠ flusher undefined</td><td>worker thread</td><td>bg compression thread</td><td>none (sync)</td></tr>
+              <tr><td>Backpressure</td><td class="you warn">"tell caller" (vague)</td><td>block / drop-old / drop-new + count</td><td>block producer</td><td>blocks caller</td></tr>
+              <tr><td>Formatting</td><td class="you warn">⚠ unspecified</td><td>caller fmt, sink lays out</td><td>deferred offline</td><td>caller, in handler</td></tr>
+              <tr><td>Custom levels</td><td class="you warn">no ordering</td><td>fixed enum + threshold</td><td>4 fixed + threshold</td><td>int + gaps → filterable</td></tr>
+              <tr><td>Shutdown flush</td><td class="you bad">✗ missing</td><td>drains on destroy</td><td>sync() + AIO drain</td><td>n/a (sync)</td></tr>
+              <tr><td>Backend abstraction</td><td class="you bad">✗ one class</td><td>sinks</td><td>singleton + macro</td><td>Handler interface</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. What to steal -->
+    <section class="slide">
+      <div class="slide-inner layout-bullets" style="max-width:1100px;">
+        <h2 class="title anim-up" style="--delay:0.1s">What to steal</h2>
+        <ul class="bullets steal-list">
+          <li class="anim-up" style="--delay:0.22s"><span class="src">spdlog</span> A dedicated <b>flush/worker thread</b>, backpressure as a <b>policy</b> (block / drop-oldest / drop-new) with a <b>dropped counter</b>, and <b>drain-on-shutdown</b> in your destructor.</li>
+          <li class="anim-up" style="--delay:0.34s"><span class="src">NanoLog</span> If the hot path is real: <b>per-thread buffers</b> to kill the global mutex, and <b>defer formatting</b> off the log call.</li>
+          <li class="anim-up" style="--delay:0.46s"><span class="src">slog</span> Split <code>Logger</code> from a <b>Sink/Handler interface</b> (direct vs buffered = two sinks), and give levels <b>numeric severities</b>.</li>
+          <li class="anim-up" style="--delay:0.58s"><span class="src">all 3</span> Every one holds its lock for a <b>tiny critical section</b> and <b>never across disk I/O</b>. That's your #1 fix.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 16. Closer -->
+    <section class="slide" data-chapter="Wrap">
+      <div class="slide-inner layout-closer">
+        <div class="closer-emoji anim-pop" style="--delay:0.1s">🪵</div>
+        <h1 class="closer-title anim-up" style="--delay:0.2s">Good bones.<br>Steal the wiring.</h1>
+        <p class="closer-sub anim-up" style="--delay:0.6s">You already reached for double-buffering and fail-soft. The greats just add a dedicated consumer, a tiny critical section, and a pluggable sink.</p>
+        <div class="prompt-line anim-fade" style="--delay:0.9s">&gt; review complete — exit 0</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

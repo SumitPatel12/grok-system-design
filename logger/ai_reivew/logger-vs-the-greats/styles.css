@@ -1,0 +1,573 @@
+/* =============================================================================
+ * build-presentation — base scaffold styles
+ *
+ * This file is copied verbatim into every new deck. Per-deck theme variables
+ * and extra keyframes get appended BELOW the base section marked below.
+ *
+ * Contents:
+ *   1. Reset + root variables (default = Deep Space theme)
+ *   2. Sidebar
+ *   3. Deck + slide container
+ *   4. Base entry animations (anim-up, anim-fade, anim-slide-in, anim-pop)
+ *   5. Default .layout-hero
+ *   6. Responsive
+ *   7. Per-deck extensions (empty — append below line marked EXTENSIONS)
+ * ============================================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* --------------------------------------------------
+   * Default theme: Deep Space
+   * Override by pasting a different theme block from
+   * reference/themes.md into the per-deck extensions
+   * section at the bottom of this file.
+   * -------------------------------------------------- */
+  --bg: #0a0b1e;
+  --bg-2: #1a1b3e;
+  --bg-3: #2d1b4e;
+  --fg: #f5f5fa;
+  --fg-muted: rgba(245, 245, 250, 0.6);
+  --fg-dim: rgba(245, 245, 250, 0.35);
+  --accent: #8b5cf6;
+  --accent-2: #06b6d4;
+  --glow: rgba(139, 92, 246, 0.35);
+  --sidebar-bg: rgba(10, 11, 30, 0.85);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --card-bg: rgba(255, 255, 255, 0.05);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --font-head: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  display: flex;
+}
+
+/* =============================================================================
+ * 2. Sidebar
+ * ============================================================================= */
+
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 22px 22px 22px;
+  z-index: 10;
+}
+
+.sidebar-header {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--sidebar-border);
+}
+
+.deck-title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.deck-subtitle {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-top: 6px;
+  letter-spacing: 0.02em;
+}
+
+.chapters {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 4px;
+  margin: 4px 0;
+}
+
+.chapters::-webkit-scrollbar { width: 4px; }
+.chapters::-webkit-scrollbar-track { background: transparent; }
+.chapters::-webkit-scrollbar-thumb {
+  background: var(--sidebar-border);
+  border-radius: 2px;
+}
+
+.chapter-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
+  width: 100%;
+}
+
+.chapter-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+}
+
+.chapter-btn.active {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent);
+  color: var(--fg);
+  box-shadow: 0 0 24px var(--glow);
+}
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.55;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.chapter-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 16px 0 18px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 2px;
+  transition: width 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  box-shadow: 0 0 14px var(--glow);
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.slide-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  letter-spacing: 0.05em;
+}
+
+.controls {
+  display: flex;
+  gap: 5px;
+}
+
+.ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--sidebar-border);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--accent);
+}
+
+.ctrl-btn:active { transform: scale(0.94); }
+
+/* =============================================================================
+ * 3. Deck + slide container
+ * ============================================================================= */
+
+.deck {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  outline: none;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  padding: 6vh 6vw;
+  overflow: hidden;
+}
+
+.slide.active {
+  display: flex;
+}
+
+.slide-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* =============================================================================
+ * 4. Base entry animations
+ *
+ * These 4 are always available in every deck. Additional keyframes get pasted
+ * from reference/animations.md into the EXTENSIONS section at the bottom.
+ *
+ * Usage:
+ *   <h1 class="anim-up" style="--delay:0.3s">Title</h1>
+ *
+ * Animations ONLY run when the parent .slide has the .active class. When the
+ * user navigates away and back, the runtime removes + re-adds .active, which
+ * re-triggers all child animations from scratch. This is why the class scope
+ * is `.slide.active .anim-*` not just `.anim-*`.
+ * ============================================================================= */
+
+@keyframes anim-up-kf {
+  0%   { transform: translateY(30px); opacity: 0; }
+  100% { transform: translateY(0);    opacity: 1; }
+}
+@keyframes anim-fade-kf {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes anim-slide-in-kf {
+  0%   { transform: translateX(40px); opacity: 0; }
+  100% { transform: translateX(0);    opacity: 1; }
+}
+@keyframes anim-pop-kf {
+  0%   { transform: scale(0.85); opacity: 0; }
+  60%  { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+
+.slide.active .anim-up       { animation: anim-up-kf       0.85s cubic-bezier(0.16, 1, 0.3, 1)     var(--delay, 0s) both; }
+.slide.active .anim-fade     { animation: anim-fade-kf     0.9s  ease-out                          var(--delay, 0s) both; }
+.slide.active .anim-slide-in { animation: anim-slide-in-kf 0.85s cubic-bezier(0.16, 1, 0.3, 1)     var(--delay, 0s) both; }
+.slide.active .anim-pop      { animation: anim-pop-kf      0.75s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0s) both; }
+
+/* Slide-container enter (applied to .slide-inner for the whole slide body) */
+.slide.active .slide-inner {
+  animation: anim-fade-kf 0.6s ease-out both;
+}
+
+/* =============================================================================
+ * 5. Default layout: hero
+ * ============================================================================= */
+
+.layout-hero {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+}
+
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(48px, 7.5vw, 104px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  background: linear-gradient(135deg, var(--fg), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-subtitle {
+  font-size: clamp(18px, 2vw, 28px);
+  color: var(--fg-muted);
+  max-width: 760px;
+  font-weight: 400;
+}
+
+/* =============================================================================
+ * 6. Responsive
+ * ============================================================================= */
+
+@media (max-width: 820px) {
+  .sidebar {
+    width: 240px;
+    padding: 18px 14px;
+  }
+  .deck-title { font-size: 17px; }
+  .slide { padding: 5vh 5vw; }
+}
+
+@media (max-width: 640px) {
+  body { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    padding: 10px 14px;
+    border-right: none;
+    border-bottom: 1px solid var(--sidebar-border);
+    align-items: center;
+    gap: 14px;
+  }
+  .sidebar-header { margin: 0; padding: 0; border: none; }
+  .chapters { display: none; }
+  .progress { flex: 1; margin: 0; }
+  .deck { height: calc(100% - 56px); }
+  .slide { padding: 5vh 6vw; }
+  .hero-title { font-size: clamp(36px, 10vw, 64px); }
+}
+
+/* =============================================================================
+ * 7. EXTENSIONS — per-deck theme, extra keyframes, extra layouts, polish
+ *
+ * Paste below, in this order:
+ *   a) Chosen theme's :root block   (from reference/themes.md)
+ *   b) Extra @keyframes              (from reference/animations.md — only what you use)
+ *   c) Extra layout classes          (from reference/layouts.md — only what you use)
+ *   d) Polish (glass, particles...)  (from reference/polish.md)
+ *   e) Per-slide custom tweaks
+ * ============================================================================= */
+
+/* --- paste below this line --- */
+
+/* =====================================================================
+   EXTENSIONS — Logger vs The Greats (Retro Terminal)
+   ===================================================================== */
+
+/* a) THEME: Deep Space */
+:root {
+  --bg: #0a0b1e;
+  --bg-2: #1a1b3e;
+  --bg-3: #2d1b4e;
+  --fg: #f5f5fa;
+  --fg-muted: rgba(245, 245, 250, 0.6);
+  --fg-dim: rgba(245, 245, 250, 0.35);
+  --accent: #8b5cf6;
+  --accent-2: #06b6d4;
+  --glow: rgba(139, 92, 246, 0.35);
+  --sidebar-bg: rgba(10, 11, 30, 0.85);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --card-bg: rgba(255, 255, 255, 0.05);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --font-head: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', Consolas, monospace;
+}
+/* gradient titles on dark */
+.hero-title, .section-title, .closer-title {
+  background: linear-gradient(135deg, var(--fg), var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+}
+/* ambient radial glow background */
+html, body {
+  background:
+    radial-gradient(at 18% 18%, rgba(139, 92, 246, 0.16) 0%, transparent 50%),
+    radial-gradient(at 82% 22%, rgba(6, 182, 212, 0.12) 0%, transparent 52%),
+    radial-gradient(at 50% 88%, rgba(45, 27, 78, 0.5) 0%, transparent 55%),
+    var(--bg);
+}
+
+/* b) LAYOUTS used */
+.layout-title-body { justify-content: center; gap: 20px; max-width: 960px; }
+.layout-title-body .title {
+  font-family: var(--font-head);
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 900; letter-spacing: -0.02em; line-height: 1.1;
+}
+.layout-title-body .body { font-size: clamp(18px, 2vw, 26px); color: var(--fg-muted); line-height: 1.55; max-width: 820px; }
+.layout-title-body .body-small { font-size: 15px; color: var(--fg-dim); font-style: italic; }
+
+.layout-two-col { flex-direction: row; gap: 40px; align-items: stretch; justify-content: center; max-width: 1100px; }
+.layout-two-col .col {
+  flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 30px;
+  background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px;
+}
+.layout-two-col .col-title { font-size: clamp(20px, 2.2vw, 28px); font-weight: 800; color: var(--accent); }
+.layout-two-col .col-body { font-size: clamp(15px, 1.4vw, 19px); color: var(--fg-muted); line-height: 1.6; }
+
+.layout-bullets { justify-content: center; gap: 30px; max-width: 980px; }
+.layout-bullets .title {
+  font-family: var(--font-head); font-size: clamp(32px, 4.6vw, 60px);
+  font-weight: 900; letter-spacing: -0.02em; line-height: 1.1;
+}
+.layout-bullets .bullets { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.layout-bullets .bullets li {
+  position: relative; padding-left: 30px;
+  font-size: clamp(15px, 1.6vw, 21px); color: var(--fg); line-height: 1.5;
+}
+.layout-bullets .bullets .dot { position: absolute; left: 0; top: 0; color: var(--accent); }
+.layout-bullets .bullets b { color: var(--accent); }
+.layout-bullets .bullets i { color: var(--fg-muted); }
+
+.layout-big-number { align-items: center; justify-content: center; text-align: center; gap: 18px; }
+.layout-big-number .label { font-size: clamp(14px, 1.3vw, 18px); color: var(--fg-muted); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; }
+.layout-big-number .number {
+  font-family: var(--font-head); font-size: clamp(120px, 22vw, 300px); font-weight: 900;
+  line-height: 0.9; letter-spacing: -0.05em;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 40px var(--glow));
+}
+.layout-big-number .number .unit { font-size: 0.32em; -webkit-text-fill-color: var(--fg-muted); color: var(--fg-muted); margin-left: 8px; }
+.layout-big-number .caption { font-size: clamp(16px, 1.8vw, 22px); color: var(--fg-muted); max-width: 680px; }
+
+.layout-compare { flex-direction: row; align-items: center; justify-content: center; gap: 24px; }
+.layout-compare .compare-card {
+  flex: 1; padding: 38px 30px; border-radius: 16px; background: var(--card-bg);
+  border: 1px solid var(--card-border); min-height: 300px; display: flex;
+  flex-direction: column; gap: 14px; justify-content: center;
+}
+.layout-compare .compare-card h3 { font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; }
+.layout-compare .compare-card p { font-size: clamp(14px, 1.5vw, 19px); color: var(--fg-muted); line-height: 1.6; }
+.layout-compare .compare-bad { border-color: rgba(255, 200, 40, 0.45); box-shadow: 0 0 40px rgba(255,200,40,0.10); }
+.layout-compare .compare-bad h3 { color: #ffd93d; }
+.layout-compare .compare-good { border-color: rgba(34, 197, 94, 0.45); box-shadow: 0 0 40px rgba(34,197,94,0.14); }
+.layout-compare .compare-good h3 { color: #4ade80; }
+.layout-compare .compare-vs {
+  font-family: var(--font-head); font-size: clamp(22px, 2.6vw, 36px); font-weight: 900;
+  color: var(--bg); flex-shrink: 0; width: 66px; height: 66px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px var(--glow);
+}
+
+.layout-section-cover { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.layout-section-cover .section-num { font-family: var(--font-mono); font-size: 14px; color: var(--fg-muted); letter-spacing: 0.25em; font-weight: 600; }
+.layout-section-cover .section-icon { font-size: clamp(72px, 10vw, 130px); line-height: 1; filter: drop-shadow(0 0 30px var(--glow)); }
+.layout-section-cover .section-title {
+  font-family: var(--font-head); font-size: clamp(48px, 8vw, 104px); font-weight: 900;
+  letter-spacing: -0.03em; line-height: 1;
+}
+.layout-section-cover .section-desc { font-size: clamp(16px, 1.8vw, 22px); color: var(--fg-muted); max-width: 640px; }
+
+.layout-closer { align-items: center; justify-content: center; text-align: center; gap: 18px; }
+.layout-closer .closer-emoji { font-size: clamp(72px, 11vw, 150px); line-height: 1; filter: drop-shadow(0 0 40px var(--glow)); }
+.layout-closer .closer-title { font-family: var(--font-head); font-size: clamp(44px, 7.5vw, 104px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.0; }
+.layout-closer .closer-sub { font-size: clamp(17px, 2vw, 25px); color: var(--fg-muted); max-width: 760px; }
+
+/* c) CUSTOM components */
+
+/* terminal prompt line */
+.prompt-line {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.3vw, 16px);
+  color: var(--accent-2);
+  letter-spacing: 0.02em;
+}
+.hero-title { font-size: clamp(44px, 8vw, 110px); font-weight: 900; line-height: 1.0; letter-spacing: -0.03em; margin: 14px 0; }
+.hero-subtitle { font-size: clamp(16px, 2vw, 24px); color: var(--fg-muted); }
+
+/* contender card grid */
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; margin: 8px 0; }
+.spec-card { padding: 22px 24px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; text-align: left; }
+.spec-card-head { font-family: var(--font-head); font-weight: 900; font-size: clamp(16px, 1.7vw, 22px); color: var(--accent); margin-bottom: 8px; letter-spacing: 0.02em; }
+.spec-card p { font-size: clamp(13px, 1.4vw, 17px); color: var(--fg-muted); line-height: 1.55; }
+.spec-card b { color: var(--fg); }
+
+/* code block */
+.code {
+  font-family: var(--font-mono); font-size: clamp(13px, 1.25vw, 17px); line-height: 1.55;
+  padding: 20px 22px; background: rgba(0,0,0,0.5); border: 1px solid var(--card-border);
+  border-radius: 12px; overflow-x: auto; color: var(--fg); margin: 0;
+}
+.code code { color: inherit; background: none; }
+.code .kw { color: var(--accent-2); font-weight: 700; }
+.code .cmt { color: var(--fg-dim); font-style: italic; }
+code {
+  font-family: var(--font-mono); background: rgba(255,255,255,0.08);
+  padding: 1px 6px; border-radius: 5px; color: var(--accent-2); font-size: 0.92em;
+}
+
+/* mini list (right column) */
+.mini-list { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+.mini-list li { position: relative; padding-left: 22px; font-size: clamp(14px, 1.45vw, 18px); color: var(--fg-muted); line-height: 1.5; }
+.mini-list li b { color: var(--fg); }
+.mini-list .dot { position: absolute; left: 0; top: 0; color: var(--accent); }
+
+/* takeaway callout */
+.takeaway {
+  position: relative; padding: 36px 40px 32px; border-radius: 16px;
+  background: rgba(139,92,246,0.10); border: 1px solid rgba(139,92,246,0.45);
+  box-shadow: 0 0 60px rgba(139,92,246,0.18); max-width: 900px;
+  backdrop-filter: blur(8px);
+}
+.takeaway-tag {
+  position: absolute; top: -13px; left: 32px; background: var(--accent); color: var(--bg);
+  font-family: var(--font-head); font-weight: 900; font-size: 13px; letter-spacing: 0.15em;
+  padding: 4px 14px; border-radius: 100px;
+}
+.takeaway p { font-size: clamp(17px, 1.9vw, 25px); line-height: 1.55; color: var(--fg); }
+.takeaway b { color: var(--accent); }
+
+/* scorecard table */
+.table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--card-border); }
+.scorecard { border-collapse: collapse; width: 100%; font-family: var(--font-mono); font-size: clamp(11px, 1.15vw, 15px); }
+.scorecard th, .scorecard td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); line-height: 1.35; }
+.scorecard thead th { background: rgba(139,92,246,0.18); color: #c4b5fd; font-weight: 800; border-bottom: 1px solid var(--card-border); white-space: nowrap; }
+.scorecard td:first-child { color: var(--fg); font-weight: 600; }
+.scorecard td { color: var(--fg-muted); vertical-align: top; }
+.scorecard .you { background: rgba(255,217,61,0.06); color: #ffe98a; }
+.scorecard th.you { background: rgba(255,217,61,0.12); color: #ffd93d; }
+.scorecard td.warn { color: #ffd93d; }
+.scorecard td.bad { color: #ff7b6b; font-weight: 700; }
+.scorecard tbody tr:last-child td { border-bottom: none; }
+
+/* steal list source tags */
+.steal-list li { padding-left: 0; }
+.steal-list .src {
+  display: inline-block; min-width: 72px; margin-right: 10px;
+  font-family: var(--font-head); font-weight: 900; font-size: 0.7em; letter-spacing: 0.05em;
+  color: var(--bg); background: var(--accent-2); padding: 3px 9px; border-radius: 6px;
+  text-align: center; transform: translateY(-2px);
+}
+.steal-list b { color: var(--accent); }
+
+/* responsive: stack columns on narrow screens */
+@media (max-width: 820px) {
+  .layout-two-col, .layout-compare { flex-direction: column; }
+  .card-grid { grid-template-columns: 1fr; }
+  .layout-compare .compare-vs { width: 52px; height: 52px; }
+}
